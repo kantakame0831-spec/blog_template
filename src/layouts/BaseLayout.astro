@@ -1,0 +1,58 @@
+---
+import Header from '../components/Header.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+const gaId = import.meta.env.PUBLIC_GA_TRACKING_ID;
+---
+{gaId && (
+  <>
+    <script type="text/javascript" src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+    <script type="text/javascript" define:vars={{ gaId }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", gaId);
+    </script>
+  </>
+)}
+
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{SITE_TITLE}</title>
+    <style>@import "tailwindcss";</style>
+
+    <style is:global>
+      /* is:global をつけることで、
+         slotから入ってくるMarkdown内の画像にもスタイルが適用されます 
+      */
+      article img {
+        width: 100%;          /* 親要素の幅いっぱいに広げる */
+        max-width: 100%;      /* 枠からはみ出さないようにする */
+        height: auto;         /* 比率を維持 */
+        border-radius: 1.5rem; /* 角を丸くする（少し強めがモダンです） */
+        margin: 3rem 0;       /* 前後の余白をしっかり取る */
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); /* 軽い影をつけると写真が映えます */
+      }
+    </style>
+  </head>
+
+  <body class="bg-gray-50 text-gray-800 font-sans">
+    <Header />
+
+    <main class="max-w-6xl mx-auto px-6 py-10">
+      <div class="flex flex-col md:flex-row gap-10">
+        <div class="w-full md:w-3/4">
+          <slot /> 
+        </div>
+
+        <div class="w-full md:w-1/4">
+          <Sidebar />
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

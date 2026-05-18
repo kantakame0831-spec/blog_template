@@ -1,0 +1,48 @@
+---
+// src/components/Card.astro
+import { Image } from 'astro:assets';
+
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  colorClass: string;
+  thumbnail?: any; // ? をつけて「なくてもOK」にします
+}
+
+const { title, description, href, colorClass, thumbnail } = Astro.props;
+---
+
+<a 
+  href={href} 
+  class="bg-white rounded-3xl shadow-sm hover:shadow-2xl transition-all border border-gray-100 block group no-underline overflow-hidden"
+>
+  {thumbnail ? (
+    <div class="overflow-hidden border-b border-gray-100">
+      <Image 
+        src={thumbnail} 
+        alt={title}
+        width={854}
+        height={480}
+        quality="low"
+        class="w-full h-auto block !m-0" 
+      />
+    </div>
+  ) : (
+    // 画像がない場合（カテゴリカードなど）のプレースホルダー
+    // ここを空にするか、色ベタにするとスッキリします
+    <div class={`aspect-[16/2] ${colorClass.replace('text-', 'bg-')}/10`} />
+  )}
+
+  <div class="p-6 md:p-8">
+    <h2 class={`text-xl md:text-2xl font-bold mb-3 ${colorClass}`}>
+      {title}
+    </h2>
+    <p class="text-gray-600 text-sm leading-relaxed mb-5 line-clamp-2">
+      {description}
+    </p>
+    <div class="text-xs font-bold text-gray-400 flex items-center group-hover:text-gray-600">
+      READ MORE <span class="ml-1 transition-transform group-hover:translate-x-1">→</span>
+    </div>
+  </div>
+</a>

@@ -1,0 +1,21 @@
+---
+// src/components/AmazonCard.astro
+const { asin, title, price, imageUrl } = Astro.props;
+const amazonUrl = `https://www.amazon.co.jp/dp/${asin}/ref=nosim?tag=kamechan03-22`; // 自分のアフィID
+---
+
+<div class="not-prose my-8 flex flex-col sm:flex-row border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow duration-300 bg-white">
+  <div class="sm:w-1/3 flex items-center justify-center p-4 bg-gray-50">
+    <img src={imageUrl} alt={title} class="max-h-40 object-contain" />
+  </div>
+  <div class="p-6 flex flex-col justify-between sm:w-2/3">
+    <div>
+      <h3 class="text-lg font-bold text-gray-800 leading-tight mb-2">{title}</h3>
+      <p class="text-orange-600 font-bold text-xl">{price} <span class="text-sm text-gray-500 font-normal">(執筆時点)</span></p>
+    </div>
+    <a href={amazonUrl} target="_blank" rel="noopener noreferrer" 
+       class="mt-4 inline-block text-center bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-lg transition-colors">
+      Amazonでチェック
+    </a>
+  </div>
+</div>

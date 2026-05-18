@@ -1,0 +1,88 @@
+---
+// src/pages/[category]/[...slug].astro
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../../consts';
+import { Image } from 'astro:assets'; 
+
+export async function getStaticPaths() {
+  // paths の型を明示的に定義
+  const paths: { params: { category: string; slug: string }; props: { post: any; cat: any } }[] = [];
+
+  for (const cat of CATEGORIES) {
+    // @ts-ignore: コレクション名が動的なための警告を抑制
+    const posts = await getCollection(cat.slug);
+    
+    // ログを出力して、実際に記事が取れているかデバッグ
+    console.log(`Collection ${cat.slug} has ${posts.length} posts`);
+
+    posts.forEach(post => {
+      paths.push({
+        params: { 
+          category: cat.slug, 
+          slug: post.id 
+        },
+        props: { post, cat },
+      });
+    });
+  }
+
+  // もしここが空だと、Astroは「作るページがない」と判断します
+  if (paths.length === 0) {
+    console.warn("WARNING: No posts found in any collection!");
+  }
+
+  return paths;
+}
+
+const { post, cat } = Astro.props;
+const { Content } = await render(post);
+
+// 日付の比較用ロジック
+const { pubDate, updatedDate } = post.data;
+// 更新日が存在し、かつ投稿日と秒単位まで一致しない場合のみ「更新済み」と判定
+const isUpdated = updatedDate && updatedDate.getTime() !== pubDate.getTime();
+---
+
+<BaseLayout>
+  <article>
+    <header class="mb-10 border-b border-gray-100">
+      <!-- タイトル -->
+      <h1 class={`text-4xl font-bold ${cat.color} leading-tight`}>
+        {post.data.title}
+      </h1>
+
+      <!-- サムネイル画像 -->
+      <div>
+        <Image 
+          src={post.data.thumbnail} 
+          alt={post.data.title}
+          width={1280}
+          height={720}
+          quality="high"
+          class="w-full h-auto block !m-0" 
+        />
+      </div>
+
+      <!-- 投稿日と更新日 -->
+       &nbsp;
+      <div class="flex items-center gap-4 text-xs font-bold text-gray-400">
+        <div class="flex items-center gap-1">
+          <span>投稿日:</span>
+          <time>{pubDate.toLocaleDateString('ja-JP')}</time>
+        </div>
+        {isUpdated && (
+          <div class="flex items-center gap-1">
+            <span>更新日:</span>
+            <time>{updatedDate.toLocaleDateString('ja-JP')}</time>
+          </div>
+        )}
+      </div>
+
+    </header>
+    <!-- 記事本文 -->
+    <div class="prose max-w-none">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,42 @@
+---
+// src/components/Sidebar.astro
+import { Image } from 'astro:assets'; // 1. 追加
+import { CATEGORIES } from '../consts';
+import { PROFILE } from '../consts';
+
+---
+
+<section class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+  <h3 class="font-bold border-b border-gray-100 pb-2 mb-4">Profile</h3>
+  <div class="text-center">
+    <Image 
+      src={PROFILE.avatar}
+      alt={PROFILE.name}
+      width={160} 
+      height={160}
+      class="w-20 h-20 rounded-full mx-auto mb-4 border border-gray-100 object-cover"
+    />
+    <p class="font-bold">{PROFILE.name}</p>
+    <p class="text-xs text-gray-500 mt-2 text-left leading-relaxed whitespace-pre-wrap">
+      {PROFILE.description}
+    </p>
+  </div>
+</section>
+
+<section class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mt-8">
+  <h3 class="font-bold border-b border-gray-100 pb-2 mb-4">Categories</h3>
+  
+  <ul class="list-none p-0 space-y-1 text-sm">
+    {
+      CATEGORIES.map((cat) => (
+        <li class="m-0 p-0"> <a 
+            href={`/${cat.slug}`} 
+            class="flex items-center px-2 py-2 rounded-md hover:bg-gray-50 transition-colors group no-underline"
+          >
+            <span class={`mr-2 ${cat.color}`}>▶　{cat.name}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>

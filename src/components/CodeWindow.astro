@@ -1,0 +1,24 @@
+---
+// src/components/CodeWindow.astro
+const { title, code } = Astro.props;
+---
+
+<div class="qiita-code-block">
+  <div class="code-header">
+    <span class="file-name">{title || ""}</span>
+    <button class="copy-button" aria-label="コードをコピー" onclick="const block=this.closest('.qiita-code-block');const codeElement=block.querySelector('code');const textSpan=this.querySelector('.copy-text');if(codeElement&&textSpan){const text=codeElement.innerText;navigator.clipboard.writeText(text).then(()=>{textSpan.textContent='Copied!';setTimeout(()=>{textSpan.textContent='Copy';},2000);});}">
+      <span class="copy-text">Copy</span>
+    </button>
+  </div>
+  <div class="code-body">
+    <pre><code>{code || <slot />}</code></pre>
+  </div>
+</div>
+
+<style is:global>
+  .qiita-code-block { margin: 1.5rem 0; border-radius: 6px; overflow: hidden; border: 1px solid #e2e8f0; background-color: #1b242e; }
+  .code-header { background-color: #2e3d4b; padding: 6px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .file-name { color: #ffffff; font-size: 13px; font-weight: 600; }
+  .copy-button { background: transparent; border: none; color: #94a3b8; cursor: pointer; font-size: 12px; }
+  .code-body pre { margin: 0 !important; padding: 16px !important; color: #f8fafc !important; font-size: 14px; overflow-x: auto; }
+</style>

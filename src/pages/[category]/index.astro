@@ -1,0 +1,50 @@
+---
+// src/pages/[category]/index.astro
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Card from '../../components/Card.astro';
+import { CATEGORIES } from '../../consts';
+
+export async function getStaticPaths() {
+  return CATEGORIES.map((cat) => ({
+    params: { category: cat.slug },
+    props: { cat }, // ここでカテゴリ情報をまるごと渡している
+  }));
+}
+
+// 1. params ではなく props から cat を受け取る
+const { cat } = Astro.props;
+
+// 2. URL（category）ではなく、定義済みの cat.slug を使う
+// これで /Gadget でも /gadget でも、内部的には小文字の 'gadget' を参照します
+// @ts-ignore
+const categoryPosts = await getCollection(cat.slug);
+
+// ソート（新しい順）を追加しておくとエンジニアらしくて良いです
+categoryPosts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+---
+
+<BaseLayout>
+  <div class="mb-8">
+    <h1 class={`text-3xl font-bold ${cat.color}`}>{cat.name}</h1>
+    <p class="text-gray-500 mt-2">{cat.description}</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {categoryPosts.length > 0 ? (
+      categoryPosts.map((post) => (
+        <Card 
+          title={post.data.title}
+          description={post.data.description}
+          href={`/${cat.slug}/${post.id}`} 
+          colorClass={cat.color}
+          thumbnail={post.data.thumbnail} 
+        />
+      ))
+    ) : (
+      <div class="py-20 text-center border-2 border-dashed border-gray-100 rounded-xl">
+        <p class="text-gray-400 italic">記事が見つかりません。src/content/{cat.slug}/ 配下にファイルを配置してください。</p>
+      </div>
+    )}
+  </div>
+</BaseLayout>
