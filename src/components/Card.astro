@@ -30,7 +30,6 @@ const { title, description, href, colorClass, thumbnail } = Astro.props;
     </div>
   ) : (
     // 画像がない場合（カテゴリカードなど）のプレースホルダー
-    // ここを空にするか、色ベタにするとスッキリします
     <div class={`aspect-[16/2] ${colorClass.replace('text-', 'bg-')}/10`} />
   )}
 
